@@ -43,14 +43,20 @@ Il filtro supporta **8 lingue** (rilevamento automatico su titoli e bio) e **10 
    - Chrome / Brave / Edge: [Chrome Web Store - Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)
    - Firefox: [Firefox Add-ons - Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/)
 
-### Passo 2 — Abilita l'esecuzione degli script utente (solo Chrome / Brave / Edge)
-Nelle versioni recenti dei browser basati su Chromium, Tampermonkey non può eseguire script finché non attivi il permesso manuale:
-1. Vai alla pagina delle estensioni del tuo browser:
-   - `chrome://extensions` (Chrome)
-   - `brave://extensions` (Brave)
-   - `edge://extensions` (Edge)
-2. Trova la scheda **Tampermonkey** e clicca su **Dettagli**.
-3. Attiva l'interruttore **Consenti script utente** (oppure attiva la **Modalità sviluppatore** in alto a destra nella pagina delle estensioni).
+### Passo 2 — Abilita "Allow User Scripts" / "Consenti script utente" (Chrome / Brave / Edge / Opera)
+Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonkey **non può eseguire alcuno script** finché non abiliti esplicitamente il permesso dalle impostazioni delle estensioni del browser:
+
+1. Apri la pagina delle estensioni digitando nella barra degli indirizzi:
+   - **Chrome**: `chrome://extensions`
+   - **Brave**: `brave://extensions`
+   - **Edge**: `edge://extensions`
+   - **Opera**: `opera://extensions`
+2. Individua la scheda di **Tampermonkey** e clicca su **Details** (**Dettagli**).
+3. Scorri verso il basso e attiva l'interruttore **Allow User Scripts** (**Consenti script utente**).
+   - *(Su versioni meno recenti di Chromium dove l'opzione non è presente nella scheda Dettagli, torna alla pagina delle estensioni e attiva **Developer mode** / **Modalità sviluppatore** in alto a destra).*
+4. Ricarica la scheda di YouTube (o riavvia il browser) affinché il permesso abbia effetto.
+
+> **Nota per Firefox**: su Firefox questo passaggio non è necessario, Tampermonkey funziona subito dopo l'installazione.
 
 ### Passo 3 — Installa lo script
 1. Apri il file [`youtube-geo-language-filter.user.js`](./youtube-geo-language-filter.user.js) in questo repository e copia tutto il contenuto (puoi cliccare su **Raw** su GitHub e poi `Ctrl + A` / `Ctrl + C`).
