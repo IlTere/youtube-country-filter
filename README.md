@@ -4,15 +4,21 @@ Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) 
 
 ---
 
-## Funzionalità principali
+## Funzionalità e guida all'uso
 
-- **Zero liste fisse**: identifica automaticamente ogni canale leggendo in background la pagina `/about` (`ytInitialData` sullo stesso dominio, senza problemi CORS) e salvando i risultati in cache locale (`localStorage`, TTL 30 giorni, max 2.500 canali).
-- **Multi-paese e multi-lingua**: selettore integrato nella barra flottante per **Italia, USA, UK, Spagna, Francia, Germania, Brasile, Portogallo, Giappone e Corea**.
+Con lo script abilitato su Tampermonkey, apri o ricarica **`https://www.youtube.com/`** (Homepage) oppure **`https://www.youtube.com/feed/subscriptions`** (Iscrizioni, vista griglia o lista): in basso a destra comparirà la **barra flottante** con tutti i controlli:
+
+- **Selettore paese/lingua** (default: `🇮🇹 Italy`): menu a tendina per cambiare al volo il target tra gli 8 idiomi e i 10 paesi supportati.
 - **3 modalità di filtro**:
-  - **Auto**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
-  - **Country Only**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
-  - **All**: disattiva temporaneamente il filtro mostrando tutti i video del feed.
-- **Compatibile con Homepage e Iscrizioni**: funziona sia su `youtube.com/` sia su `youtube.com/feed/subscriptions` (vista griglia e lista), con toggle dedicato per gli **Shorts** e pulsante `↓` per caricare altri video.
+  - **`Auto`**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
+  - **`Country Only`**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
+  - **`All`**: disattiva temporaneamente il filtro mostrando tutti i video del feed.
+- **`Shorts` / `No Shorts`**: nasconde o mostra le sezioni Shorts.
+- **`↓`**: scorre in basso per caricare altri video dal feed quando il filtro ne nasconde molti.
+- **Contatore `visibili/valutati`** (es. `12/48`) e **indicatore cache**: mostra **`🔍 N`** mentre verifica i canali nuovi in background e diventa **`💾 N`** a scansione completata.
+
+**Come funziona sotto il cofano:**
+- **Zero liste fisse + cache locale**: legge in background la pagina `/about` di ogni canale (`ytInitialData` sullo stesso dominio, zero problemi CORS) con una coda gentile (1 richiesta ogni ~650 ms per evitare rate-limit). Nei primi **10–15 secondi** indicizza i canali nuovi e salva i risultati in `localStorage` (TTL 30 giorni, max 2.500 canali), rendendo i caricamenti successivi istantanei.
 - **Trusted Types safe**: compatibile con le policy di sicurezza di YouTube (nessun `innerHTML`) e privo di loop sul `MutationObserver`.
 
 ---
@@ -62,20 +68,6 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
 2. Clicca sull'icona di **Tampermonkey** nella barra del browser e seleziona **Crea un nuovo script** (oppure apri la **Dashboard** → `+`).
 4. **Incolla** il codice copiato (`Ctrl + V` / `Cmd + V`).
 5. Salva con **`Ctrl + S`** (o **`Cmd + S`** su Mac).
-
----
-
-## Guida all'uso
-
-1. Apri o ricarica **`https://www.youtube.com/`** oppure **`https://www.youtube.com/feed/subscriptions`**.
-2. Con lo script abilitato sull'estensione, in basso a destra comparirà la **barra flottante** con:
-   - Il menu a tendina per scegliere il **paese/lingua target** (default: `🇮🇹 Italy`).
-   - I pulsanti **`Auto`**, **`Country Only`**, **`All`**.
-   - Il toggle **`Shorts` / `No Shorts`** per nascondere le sezioni Shorts.
-   - Il pulsante **`↓`** per scorrere e caricare nuovi video quando il filtro ne nasconde molti.
-   - Il contatore **`visibili/valutati`** (es. `12/48`).
-   - L'indicatore della cache **`🔍 N`** (mentre verifica i canali nuovi su `/about` in background) che diventa **`💾 N`** a scansione completata.
-3. Nei primi **10–15 secondi** lo script interroga in coda (1 richiesta ogni ~650 ms per evitare rate-limit) i canali non ancora noti; dai caricamenti successivi la cache locale rende il filtraggio istantaneo.
 
 ---
 
