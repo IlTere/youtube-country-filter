@@ -18,6 +18,23 @@ Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) 
 
 ---
 
+## Lingue e paesi supportati
+
+Il filtro supporta **8 lingue** (rilevamento automatico su titoli e bio) e **10 preset paese** selezionabili direttamente dal menu a tendina:
+
+| Lingua | Codice | Paesi inclusi nel selettore |
+| --- | --- | --- |
+| **Italiano** | `it` | 🇮🇹 Italia (`IT`) |
+| **Inglese** | `en` | 🇺🇸 USA (`US`), 🇬🇧 UK (`GB`) |
+| **Spagnolo** | `es` | 🇪🇸 Spagna (`ES`) |
+| **Francese** | `fr` | 🇫🇷 Francia (`FR`) |
+| **Tedesco** | `de` | 🇩🇪 Germania (`DE`) |
+| **Portoghese** | `pt` | 🇧🇷 Brasile (`BR`), 🇵🇹 Portogallo (`PT`) |
+| **Giapponese** | `ja` | 🇯🇵 Giappone (`JP`) |
+| **Coreano** | `ko` | 🇰🇷 Corea (`KR`) |
+
+---
+
 ## Installazione passo per passo
 
 ### Passo 1 — Installa Tampermonkey
