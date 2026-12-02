@@ -38,10 +38,8 @@ Nelle versioni recenti dei browser basati su Chromium, Tampermonkey non può ese
 ### Passo 3 — Installa lo script
 1. Apri il file [`youtube-geo-language-filter.user.js`](./youtube-geo-language-filter.user.js) in questo repository e copia tutto il contenuto (puoi cliccare su **Raw** su GitHub e poi `Ctrl + A` / `Ctrl + C`).
 2. Clicca sull'icona di **Tampermonkey** nella barra del browser e seleziona **Crea un nuovo script** (oppure apri la **Dashboard** → `+`).
-3. **Seleziona tutto** il codice di esempio presente nell'editor (`Ctrl + A` / `Cmd + A`) ed **eliminalo**.
 4. **Incolla** il codice copiato (`Ctrl + V` / `Cmd + V`).
 5. Salva con **`Ctrl + S`** (o **`Cmd + S`** su Mac).
-6. *(Se avevi una versione precedente, es. v2.x, disattivala o eliminala dalla Dashboard di Tampermonkey per evitare conflitti).*
 
 ---
 
