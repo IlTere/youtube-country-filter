@@ -64,7 +64,7 @@ Con lo script abilitato su Tampermonkey, apri o ricarica **`https://www.youtube.
 - **`Shorts` / `No Shorts`**: nasconde o mostra le sezioni Shorts.
 - **`↓`**: scorre in basso per caricare altri video dal feed quando il filtro ne nasconde molti.
 - **Contatore `visibili/valutati`** (es. `12/48`) e **indicatore cache**: mostra **`🔍 N`** mentre verifica i canali nuovi in background e diventa **`💾 N`** a scansione completata.
---
+---
 ### **Come funziona lo script (technical):**
 - **Architettura a cascata (*Waterfall*)**: per ogni video lo script applica una catena di decisione in ordine di affidabilità:
   1. **Paese dichiarato su `/about`** (fonte primaria: riconosce correttamente anche creator locali che pubblicano con titoli in inglese);
