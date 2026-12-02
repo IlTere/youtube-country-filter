@@ -69,7 +69,7 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
 ## Come farlo funzionare e usarlo
 
 1. Apri o ricarica **`https://www.youtube.com/`** oppure **`https://www.youtube.com/feed/subscriptions`**.
-2. In basso a destra comparirà la **barra flottante** con:
+2. Con lo script abilitato sull'estensione, in basso a destra comparirà la **barra flottante** con:
    - Il menu a tendina per scegliere il **paese/lingua target** (default: `🇮🇹 Italy`).
    - I pulsanti **`Auto`**, **`Country Only`**, **`All`**.
    - Il toggle **`Shorts` / `No Shorts`** per nascondere le sezioni Shorts.
