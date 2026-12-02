@@ -66,7 +66,7 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
 
 ---
 
-## Come farlo funzionare e usarlo
+## Guida all'uso
 
 1. Apri o ricarica **`https://www.youtube.com/`** oppure **`https://www.youtube.com/feed/subscriptions`**.
 2. Con lo script abilitato sull'estensione, in basso a destra comparirà la **barra flottante** con:
