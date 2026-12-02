@@ -1,4 +1,4 @@
-# YouTube Universal Geo & Language Filter
+# YouTube Homepage Universal Geo & Language Filter
 
 Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) e il feed delle **Iscrizioni** (`youtube.com/feed/subscriptions`) per paese del creator e lingua dei contenuti, **senza alcuna lista hardcoded di canali** e senza API key.
 
