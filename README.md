@@ -4,25 +4,6 @@ Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) 
 
 ---
 
-## Funzionalità e guida all'uso
-
-Con lo script abilitato su Tampermonkey, apri o ricarica **`https://www.youtube.com/`** (Homepage) oppure **`https://www.youtube.com/feed/subscriptions`** (Iscrizioni, vista griglia o lista): in basso a destra comparirà la **barra flottante** con tutti i controlli:
-
-- **Selettore paese/lingua** (default: `🇮🇹 Italy`): menu a tendina per cambiare al volo il target tra gli 8 idiomi e i 10 paesi supportati.
-- **3 modalità di filtro**:
-  - **`Auto`**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
-  - **`Country Only`**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
-  - **`All`**: disattiva temporaneamente il filtro mostrando tutti i video del feed.
-- **`Shorts` / `No Shorts`**: nasconde o mostra le sezioni Shorts.
-- **`↓`**: scorre in basso per caricare altri video dal feed quando il filtro ne nasconde molti.
-- **Contatore `visibili/valutati`** (es. `12/48`) e **indicatore cache**: mostra **`🔍 N`** mentre verifica i canali nuovi in background e diventa **`💾 N`** a scansione completata.
-
-**Come funziona sotto il cofano:**
-- **Zero liste fisse + cache locale**: legge in background la pagina `/about` di ogni canale (`ytInitialData` sullo stesso dominio, zero problemi CORS) con una coda gentile (1 richiesta ogni ~650 ms per evitare rate-limit). Nei primi **10–15 secondi** indicizza i canali nuovi e salva i risultati in `localStorage` (TTL 30 giorni, max 2.500 canali), rendendo i caricamenti successivi istantanei.
-- **Trusted Types safe**: compatibile con le policy di sicurezza di YouTube (nessun `innerHTML`) e privo di loop sul `MutationObserver`.
-
----
-
 ## Lingue e paesi supportati
 
 Il filtro supporta **8 lingue** (rilevamento automatico su titoli e bio) e **10 preset paese** selezionabili direttamente dal menu a tendina:
@@ -68,6 +49,25 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
 2. Clicca sull'icona di **Tampermonkey** nella barra del browser e seleziona **Crea un nuovo script** (oppure apri la **Dashboard** → `+`).
 3. Elimina il codice di esempio presente nell'editor (`Ctrl + A` → `Canc`) e **incolla** il codice copiato (`Ctrl + V` / `Cmd + V`).
 4. Salva con **`Ctrl + S`** (o **`Cmd + S`** su Mac).
+
+---
+
+## Funzionalità e guida all'uso
+
+Con lo script abilitato su Tampermonkey, apri o ricarica **`https://www.youtube.com/`** (Homepage) oppure **`https://www.youtube.com/feed/subscriptions`** (Iscrizioni, vista griglia o lista): in basso a destra comparirà la **barra flottante** con tutti i controlli:
+
+- **Selettore paese/lingua** (default: `🇮🇹 Italy`): menu a tendina per cambiare al volo il target tra gli 8 idiomi e i 10 paesi supportati.
+- **3 modalità di filtro**:
+  - **`Auto`**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
+  - **`Country Only`**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
+  - **`All`**: disattiva temporaneamente il filtro mostrando tutti i video del feed.
+- **`Shorts` / `No Shorts`**: nasconde o mostra le sezioni Shorts.
+- **`↓`**: scorre in basso per caricare altri video dal feed quando il filtro ne nasconde molti.
+- **Contatore `visibili/valutati`** (es. `12/48`) e **indicatore cache**: mostra **`🔍 N`** mentre verifica i canali nuovi in background e diventa **`💾 N`** a scansione completata.
+
+**Come funziona sotto il cofano:**
+- **Zero liste fisse + cache locale**: legge in background la pagina `/about` di ogni canale (`ytInitialData` sullo stesso dominio, zero problemi CORS) con una coda gentile (1 richiesta ogni ~650 ms per evitare rate-limit). Nei primi **10–15 secondi** indicizza i canali nuovi e salva i risultati in `localStorage` (TTL 30 giorni, max 2.500 canali), rendendo i caricamenti successivi istantanei.
+- **Trusted Types safe**: compatibile con le policy di sicurezza di YouTube (nessun `innerHTML`) e privo di loop sul `MutationObserver`.
 
 ---
 
