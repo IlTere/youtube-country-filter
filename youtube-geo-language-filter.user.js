@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Homepage & Subscriptions - Universal Geo & Language Filter
 // @namespace    http://tampermonkey.net/
-// @version      3.1.0
+// @version      3.1.1
 // @description  Generalizable YouTube homepage & subscriptions filter by creator country (/about auto-fetch + cache) and content language
 // @match        https://www.youtube.com/*
 // @grant        none
@@ -140,7 +140,7 @@
             chars: /[àèéìòù]/g
         },
         en: {
-            strong: /\b(the|and|with|this|that|from|what|how|why|your|you|you're|don't|didn't|won't|can't|isn't|aren't|wasn't|weren't|shouldn't|wouldn't|couldn't)\b/gi,
+            strong: /\b(the|and|with|this|that|from|what|how|why|your|you|you're|don't|didn't|won't|can't)\b/gi,
             medium: /\b(you|for|are|but|not|all|can|his|her|was|one|our|out|who|get|new|now|way|may|two|day)\b/gi,
             markers: /\b(isn't|aren't|wasn't|weren't|doesn't|haven't|hasn't|wouldn't|couldn't|shouldn't)\b/gi,
             chars: null
@@ -166,10 +166,13 @@
         pt: {
             strong: /\b(não|nao|voce|você|vocês|para|com|por|mais|muito|muita|muitos|muitas|tudo|todos|todas|também)\b/gi,
             medium: /\b(os|as|um|uma|uns|umas|do|da|dos|das|no|na|nos|nas|ao|aos|pelo|pela|em|ou|se|mas|já|eu|ele|ela)\b/gi,
-            markers: /[ãõçãéôáéíóúÃÕÇ]/g,
+            markers: /[ãõçéôáíóúÃÕÇ]/g,
             chars: null
         }
     };
+
+    const JA_REGEX = /[\u3040-\u309F\u30A0-\u30FF]/g;
+    const KO_REGEX = /[\uAC00-\uD7AF\u1100-\u11FF]/g;
 
     function countMatches(text, regex) {
         if (!regex) return 0;
@@ -181,10 +184,10 @@
         if (!text || text.length < 3) return { lang: null, score: 0, margin: 0 };
 
         // Script non-latini: riconoscimento istantaneo e ad altissima confidenza
-        const jaCount = countMatches(text, /[\u3040-\u309F\u30A0-\u30FF]/g);
+        const jaCount = countMatches(text, JA_REGEX);
         if (jaCount >= 2) return { lang: 'ja', score: jaCount * 3, margin: jaCount * 3 };
 
-        const koCount = countMatches(text, /[\uAC00-\uD7AF\u1100-\u11FF]/g);
+        const koCount = countMatches(text, KO_REGEX);
         if (koCount >= 2) return { lang: 'ko', score: koCount * 3, margin: koCount * 3 };
 
         const scores = [];
@@ -459,22 +462,17 @@
         }
 
         let channelKey = null;
-        let channelLabel = '';
         const links = card.querySelectorAll('a[href]');
         for (const a of links) {
             const key = normalizeChannelPath(a.getAttribute('href'));
             if (key) {
                 channelKey = key;
-                const txt = (a.textContent || a.getAttribute('title') || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
-                if (txt && !channelLabel) {
-                    channelLabel = txt.replace(/^(vai al canale\s+|go to channel\s+)/i, '').trim();
-                }
-                if (a.textContent && a.textContent.trim()) break;
+                break;
             }
         }
 
         if (!title && !channelKey) return null;
-        return { title, channelKey, channelLabel: channelLabel || channelKey || '' };
+        return { title, channelKey };
     }
 
     // 7. Motore di decisione (Waterfall: Cache /about -> Lingua bio/titolo -> Coda)
@@ -485,7 +483,6 @@
         const targetObj = TARGET_MAP[state.target];
         const key = info.channelKey;
         const cached = key ? getCacheEntry(key) : null;
-        const titleDet = detectLanguage(info.title);
 
         // Livello 1: Canale presente in cache (già verificato su /about)
         if (cached) {
@@ -499,7 +496,7 @@
 
             // Modalità Auto: se il canale dichiara un altro paese, passa solo se bio e titolo sono nella lingua target
             if (cached.country && cached.country !== targetObj.code) {
-                const sameLangBio = cached.descLang === targetObj.lang && titleDet.lang === targetObj.lang;
+                const sameLangBio = cached.descLang === targetObj.lang && detectLanguage(info.title).lang === targetObj.lang;
                 return { ready: true, show: sameLangBio };
             }
 
@@ -507,11 +504,11 @@
             if (cached.descLang) {
                 return { ready: true, show: cached.descLang === targetObj.lang };
             }
-            return { ready: true, show: titleDet.lang === targetObj.lang };
+            return { ready: true, show: detectLanguage(info.title).lang === targetObj.lang };
         }
 
         // Livello 2: Canale sconosciuto -> accodiamo il fetch su /about e intanto decidiamo provvisoriamente dal titolo
-        if (key && state.mode !== 'off') {
+        if (key) {
             enqueueChannel(key);
         }
 
@@ -519,7 +516,7 @@
             return { ready: true, show: false };
         }
 
-        return { ready: true, show: titleDet.lang === targetObj.lang };
+        return { ready: true, show: detectLanguage(info.title).lang === targetObj.lang };
     }
 
     // 8. UI flottante (100% Trusted Types safe, zero innerHTML)
@@ -745,21 +742,35 @@
             let visibleCount = 0;
             let totalEvaluated = 0;
 
+            const isOff = state.mode === 'off';
+
             cards.forEach(card => {
                 if (card.closest('ytd-rich-shelf-renderer')) return;
                 if (card.tagName !== 'YTD-RICH-ITEM-RENDERER' && card.closest('ytd-rich-item-renderer')) return;
+
+                if (isOff) {
+                    if (card.querySelector('ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer')) return;
+                    card.classList.remove('yt-geo-hidden');
+                    totalEvaluated++;
+                    visibleCount++;
+                    return;
+                }
 
                 const res = evaluateCard(card);
                 if (!res.ready) return;
 
                 totalEvaluated++;
 
-                const shouldHide = state.mode !== 'off' && !res.show;
+                const shouldHide = !res.show;
                 card.classList.toggle('yt-geo-hidden', shouldHide);
                 if (!shouldHide) visibleCount++;
             });
 
             feedContainer.querySelectorAll('ytd-rich-grid-row').forEach(row => {
+                if (isOff) {
+                    row.classList.remove('yt-geo-hidden');
+                    return;
+                }
                 const items = row.querySelectorAll('ytd-rich-item-renderer');
                 if (items.length === 0) return;
                 const anyVisible = Array.from(items).some(i => !i.classList.contains('yt-geo-hidden'));
@@ -770,7 +781,7 @@
             const txt = `${visibleCount}/${totalEvaluated}`;
             if (countEl && countEl.textContent !== txt) countEl.textContent = txt;
         } catch (err) {
-            console.error('[YT-GeoFilter v3.1.0] Error:', err);
+            console.error('[YT-GeoFilter v3.1.1] Error:', err);
         } finally {
             if (observer && document.body) {
                 observer.observe(document.body, { childList: true, subtree: true });
@@ -813,7 +824,7 @@
         }
     };
 
-    console.log('[YT-GeoFilter v3.1.0] Started — run ytGeoFilter.stats() in console to inspect the cache.');
+    console.log('[YT-GeoFilter v3.1.1] Started — run ytGeoFilter.stats() in console to inspect the cache.');
     filterFeed();
     window.addEventListener('yt-navigate-finish', () => setTimeout(filterFeed, 250));
 })();
