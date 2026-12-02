@@ -10,8 +10,8 @@ Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) 
 - **Multi-paese e multi-lingua**: selettore integrato nella barra flottante per **Italia, USA, UK, Spagna, Francia, Germania, Brasile, Portogallo, Giappone e Corea**.
 - **3 modalità di filtro**:
   - **Auto**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
-  - **Solo Paese**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
-  - **Tutti**: disattiva temporaneamente il filtro continuando a mostrare i badge informativi sulle card.
+  - **Country Only**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
+  - **All**: disattiva temporaneamente il filtro continuando a mostrare i badge informativi sulle card.
 - **Override 1-clic**: passando il mouse su qualsiasi video puoi vedere il motivo della classificazione (es. `IT • /about`, `bio:it`, `⏳ it`) e forzare **Consenti sempre (`+`)** o **Nascondi sempre (`✕`)** per quel canale.
 - **Compatibile con Homepage e Iscrizioni**: funziona sia su `youtube.com/` sia su `youtube.com/feed/subscriptions` (vista griglia e lista), con toggle dedicato per gli **Shorts** e pulsante `↓` per caricare altri video.
 - **Trusted Types safe**: compatibile con le policy di sicurezza di YouTube (nessun `innerHTML`) e privo di loop sul `MutationObserver`.
@@ -64,8 +64,8 @@ Nelle versioni recenti dei browser basati su Chromium, Tampermonkey non può ese
 
 1. Apri o ricarica **`https://www.youtube.com/`** oppure **`https://www.youtube.com/feed/subscriptions`**.
 2. In basso a destra comparirà la **barra flottante** con:
-   - Il menu a tendina per scegliere il **paese/lingua target** (default: `🇮🇹 Italia`).
-   - I pulsanti **`Auto`**, **`Solo Paese`**, **`Tutti`**.
+   - Il menu a tendina per scegliere il **paese/lingua target** (default: `🇮🇹 Italy`).
+   - I pulsanti **`Auto`**, **`Country Only`**, **`All`**.
    - Il toggle **`Shorts` / `No Shorts`** per nascondere le sezioni Shorts.
    - Il pulsante **`↓`** per scorrere e caricare nuovi video quando il filtro ne nasconde molti.
    - Il contatore **`visibili/valutati`** (es. `12/48`).

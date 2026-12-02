@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Homepage & Subscriptions - Universal Geo & Language Filter
 // @namespace    http://tampermonkey.net/
-// @version      3.0.1
+// @version      3.0.2
 // @description  Generalizable YouTube homepage & subscriptions filter by creator country (/about auto-fetch + cache) and content language
 // @match        https://www.youtube.com/*
 // @grant        none
@@ -10,18 +10,18 @@
 (function () {
     'use strict';
 
-    // 1. Target presets (estendibile facilmente a qualsiasi paese/lingua)
+    // 1. Target presets (easily extensible to any country/language)
     const TARGETS = [
-        { code: 'IT', flag: '🇮🇹', label: 'Italia',     lang: 'it' },
-        { code: 'US', flag: '🇺🇸', label: 'USA',        lang: 'en' },
-        { code: 'GB', flag: '🇬🇧', label: 'UK',         lang: 'en' },
-        { code: 'ES', flag: '🇪🇸', label: 'Spagna',     lang: 'es' },
-        { code: 'FR', flag: '🇫🇷', label: 'Francia',    lang: 'fr' },
-        { code: 'DE', flag: '🇩🇪', label: 'Germania',   lang: 'de' },
-        { code: 'BR', flag: '🇧🇷', label: 'Brasile',    lang: 'pt' },
-        { code: 'PT', flag: '🇵🇹', label: 'Portogallo', lang: 'pt' },
-        { code: 'JP', flag: '🇯🇵', label: 'Giappone',   lang: 'ja' },
-        { code: 'KR', flag: '🇰🇷', label: 'Corea',      lang: 'ko' }
+        { code: 'IT', flag: '🇮🇹', label: 'Italy',    lang: 'it' },
+        { code: 'US', flag: '🇺🇸', label: 'USA',      lang: 'en' },
+        { code: 'GB', flag: '🇬🇧', label: 'UK',       lang: 'en' },
+        { code: 'ES', flag: '🇪🇸', label: 'Spain',    lang: 'es' },
+        { code: 'FR', flag: '🇫🇷', label: 'France',   lang: 'fr' },
+        { code: 'DE', flag: '🇩🇪', label: 'Germany',  lang: 'de' },
+        { code: 'BR', flag: '🇧🇷', label: 'Brazil',   lang: 'pt' },
+        { code: 'PT', flag: '🇵🇹', label: 'Portugal', lang: 'pt' },
+        { code: 'JP', flag: '🇯🇵', label: 'Japan',    lang: 'ja' },
+        { code: 'KR', flag: '🇰🇷', label: 'Korea',    lang: 'ko' }
     ];
     const TARGET_MAP = Object.fromEntries(TARGETS.map(t => [t.code, t]));
 
@@ -399,7 +399,7 @@
                     pausedUntil = Date.now() + 60000;
                     fetchQueue.unshift(channelKey);
                     queuedSet.add(channelKey);
-                    console.warn(`[YT-GeoFilter] Rate limit (${resp.status}), pausa coda per 60s.`);
+                    console.warn(`[YT-GeoFilter] Rate limit (${resp.status}), pausing queue for 60s.`);
                     updateQueueIndicator();
                     continue;
                 }
@@ -496,10 +496,10 @@
 
         // Livello 0: Override manuale dell'utente
         if (key && ov.allow.includes(key)) {
-            return { ready: true, show: true, badge: `${targetObj.code} • manuale`, key, label: info.channelLabel, isAllowed: true };
+            return { ready: true, show: true, badge: `${targetObj.code} • manual`, key, label: info.channelLabel, isAllowed: true };
         }
         if (key && ov.block.includes(key)) {
-            return { ready: true, show: false, badge: 'bloccato', key, label: info.channelLabel, isBlocked: true };
+            return { ready: true, show: false, badge: 'blocked', key, label: info.channelLabel, isBlocked: true };
         }
 
         const cached = key ? getCacheEntry(key) : null;
@@ -512,7 +512,7 @@
             }
 
             if (state.mode === 'country') {
-                const cLabel = cached.country ? cached.country.replace(/^OTHER:/, '') : 'no paese';
+                const cLabel = cached.country ? cached.country.replace(/^OTHER:/, '') : 'no country';
                 return { ready: true, show: false, badge: `${cLabel} • /about`, key, label: info.channelLabel };
             }
 
@@ -538,7 +538,7 @@
             return {
                 ready: true,
                 show: okTitle,
-                badge: titleDet.lang ? `titolo:${titleDet.lang}` : 'n/d',
+                badge: titleDet.lang ? `title:${titleDet.lang}` : 'n/a',
                 key,
                 label: info.channelLabel
             };
@@ -550,14 +550,14 @@
         }
 
         if (state.mode === 'country') {
-            return { ready: true, show: false, badge: '⏳ verifica', key, label: info.channelLabel };
+            return { ready: true, show: false, badge: '⏳ checking', key, label: info.channelLabel };
         }
 
         const provisionalShow = titleDet.lang === targetObj.lang;
         return {
             ready: true,
             show: provisionalShow,
-            badge: provisionalShow ? `⏳ ${titleDet.lang}` : '⏳ verifica',
+            badge: provisionalShow ? `⏳ ${titleDet.lang}` : '⏳ checking',
             key,
             label: info.channelLabel
         };
@@ -594,7 +594,7 @@
         const badge = document.createElement('span');
         badge.className = 'yt-it-card-badge';
         badge.textContent = res.badge;
-        badge.title = `Canale: ${res.label} (${res.key})`;
+        badge.title = `Channel: ${res.label} (${res.key})`;
         box.appendChild(badge);
 
         const targetObj = TARGET_MAP[state.target];
@@ -603,7 +603,7 @@
             allowBtn.type = 'button';
             allowBtn.className = 'yt-it-card-btn';
             allowBtn.textContent = `+ ${targetObj.flag}`;
-            allowBtn.title = `Consenti sempre "${res.label}" per ${targetObj.label}`;
+            allowBtn.title = `Always allow "${res.label}" for ${targetObj.label}`;
             allowBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -617,7 +617,7 @@
             blockBtn.type = 'button';
             blockBtn.className = 'yt-it-card-btn';
             blockBtn.textContent = '✕';
-            blockBtn.title = `Nascondi sempre "${res.label}" per ${targetObj.label}`;
+            blockBtn.title = `Always hide "${res.label}" for ${targetObj.label}`;
             blockBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -755,13 +755,13 @@
         const cachedCount = Object.keys(channelCache).length;
         if (Date.now() < pausedUntil) {
             el.textContent = '⏸ 429';
-            el.title = 'In pausa temporanea per rate-limit YouTube';
+            el.title = 'Temporarily paused due to YouTube rate limit';
         } else if (fetchQueue.length > 0 || isWorkerRunning) {
             el.textContent = `🔍 ${fetchQueue.length + (isWorkerRunning ? 1 : 0)}`;
-            el.title = `Verifica /about in corso • ${cachedCount} canali in cache`;
+            el.title = `Checking /about • ${cachedCount} channels cached`;
         } else {
             el.textContent = `💾 ${cachedCount}`;
-            el.title = `${cachedCount} canali salvati in cache locale`;
+            el.title = `${cachedCount} channels saved in local cache`;
         }
     }
 
@@ -780,7 +780,7 @@
 
             const select = document.createElement('select');
             select.id = 'yt-geo-target';
-            select.title = 'Seleziona paese / lingua target';
+            select.title = 'Select target country / language';
             for (const t of TARGETS) {
                 const opt = document.createElement('option');
                 opt.value = t.code;
@@ -795,16 +795,16 @@
             });
             bar.appendChild(select);
 
-            bar.appendChild(createBarBtn('Auto', 'Paese da /about + fallback lingua bio/titolo', 'mode', 'auto'));
-            bar.appendChild(createBarBtn('Solo Paese', 'Solo canali che dichiarano il paese scelto su /about', 'mode', 'country'));
-            bar.appendChild(createBarBtn('Tutti', 'Mostra tutto il feed', 'mode', 'off'));
+            bar.appendChild(createBarBtn('Auto', 'Country from /about + bio/title language fallback', 'mode', 'auto'));
+            bar.appendChild(createBarBtn('Country Only', 'Only channels declaring the selected country on /about', 'mode', 'country'));
+            bar.appendChild(createBarBtn('All', 'Show entire feed', 'mode', 'off'));
 
             const sep = document.createElement('span');
             sep.className = 'yt-geo-sep';
             bar.appendChild(sep);
 
-            bar.appendChild(createBarBtn('Shorts', 'Nascondi o mostra le sezioni Shorts', 'toggle', 'shorts'));
-            bar.appendChild(createBarBtn('↓', 'Scorri in basso per caricare altri video', 'action', 'more'));
+            bar.appendChild(createBarBtn('Shorts', 'Hide or show Shorts sections', 'toggle', 'shorts'));
+            bar.appendChild(createBarBtn('↓', 'Scroll down to load more videos', 'action', 'more'));
 
             const count = document.createElement('span');
             count.className = 'yt-geo-meta';
@@ -916,7 +916,7 @@
             const txt = `${visibleCount}/${totalEvaluated}`;
             if (countEl && countEl.textContent !== txt) countEl.textContent = txt;
         } catch (err) {
-            console.error('[YT-GeoFilter v3.0] Errore:', err);
+            console.error('[YT-GeoFilter v3.0.2] Error:', err);
         } finally {
             if (observer && document.body) {
                 observer.observe(document.body, { childList: true, subtree: true });
@@ -954,12 +954,12 @@
         clearCache() {
             channelCache = {};
             localStorage.removeItem(CACHE_KEY);
-            console.log('[YT-GeoFilter] Cache svuotata.');
+            console.log('[YT-GeoFilter] Cache cleared.');
             filterFeed();
         }
     };
 
-    console.log('[YT-GeoFilter v3.0] Avviato — usa ytGeoFilter.stats() in console per ispezionare la cache.');
+    console.log('[YT-GeoFilter v3.0.2] Started — run ytGeoFilter.stats() in console to inspect the cache.');
     filterFeed();
     window.addEventListener('yt-navigate-finish', () => setTimeout(filterFeed, 250));
 })();
