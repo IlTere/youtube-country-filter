@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Homepage & Subscriptions - Universal Geo & Language Filter
 // @namespace    http://tampermonkey.net/
-// @version      3.0.2
+// @version      3.1.0
 // @description  Generalizable YouTube homepage & subscriptions filter by creator country (/about auto-fetch + cache) and content language
 // @match        https://www.youtube.com/*
 // @grant        none
@@ -78,11 +78,10 @@
             return {
                 target: TARGET_MAP[raw.target] ? raw.target : 'IT',
                 mode: ['auto', 'country', 'off'].includes(raw.mode) ? raw.mode : 'auto',
-                hideShorts: Boolean(raw.hideShorts),
-                overrides: (raw.overrides && typeof raw.overrides === 'object') ? raw.overrides : {}
+                hideShorts: Boolean(raw.hideShorts)
             };
         } catch {
-            return { target: 'IT', mode: 'auto', hideShorts: false, overrides: {} };
+            return { target: 'IT', mode: 'auto', hideShorts: false };
         }
     }
 
@@ -119,13 +118,6 @@
                 localStorage.setItem(CACHE_KEY, JSON.stringify(channelCache));
             } catch { /* ignore quota */ }
         }, 1200);
-    }
-
-    function getOverridesForTarget(code) {
-        if (!state.overrides[code]) {
-            state.overrides[code] = { allow: [], block: [] };
-        }
-        return state.overrides[code];
     }
 
     function getCacheEntry(channelKey) {
@@ -485,63 +477,37 @@
         return { title, channelKey, channelLabel: channelLabel || channelKey || '' };
     }
 
-    // 7. Motore di decisione (Waterfall: Override -> Cache /about -> Lingua titolo -> Coda)
+    // 7. Motore di decisione (Waterfall: Cache /about -> Lingua bio/titolo -> Coda)
     function evaluateCard(card) {
         const info = extractCardData(card);
         if (!info) return { ready: false };
 
         const targetObj = TARGET_MAP[state.target];
-        const ov = getOverridesForTarget(state.target);
         const key = info.channelKey;
-
-        // Livello 0: Override manuale dell'utente
-        if (key && ov.allow.includes(key)) {
-            return { ready: true, show: true, badge: `${targetObj.code} • manual`, key, label: info.channelLabel, isAllowed: true };
-        }
-        if (key && ov.block.includes(key)) {
-            return { ready: true, show: false, badge: 'blocked', key, label: info.channelLabel, isBlocked: true };
-        }
-
         const cached = key ? getCacheEntry(key) : null;
         const titleDet = detectLanguage(info.title);
 
         // Livello 1: Canale presente in cache (già verificato su /about)
         if (cached) {
             if (cached.country === targetObj.code) {
-                return { ready: true, show: true, badge: `${cached.country} • /about`, key, label: info.channelLabel };
+                return { ready: true, show: true };
             }
 
             if (state.mode === 'country') {
-                const cLabel = cached.country ? cached.country.replace(/^OTHER:/, '') : 'no country';
-                return { ready: true, show: false, badge: `${cLabel} • /about`, key, label: info.channelLabel };
+                return { ready: true, show: false };
             }
 
             // Modalità Auto: se il canale dichiara un altro paese, passa solo se bio e titolo sono nella lingua target
             if (cached.country && cached.country !== targetObj.code) {
                 const sameLangBio = cached.descLang === targetObj.lang && titleDet.lang === targetObj.lang;
-                const cLabel = cached.country.replace(/^OTHER:/, '');
-                return {
-                    ready: true,
-                    show: sameLangBio,
-                    badge: sameLangBio ? `${cLabel} (${targetObj.lang})` : `${cLabel} • /about`,
-                    key,
-                    label: info.channelLabel
-                };
+                return { ready: true, show: sameLangBio };
             }
 
             // Paese non impostato dal creator su YouTube: usiamo lingua della bio, poi lingua del titolo
             if (cached.descLang) {
-                const ok = cached.descLang === targetObj.lang;
-                return { ready: true, show: ok, badge: `bio:${cached.descLang}`, key, label: info.channelLabel };
+                return { ready: true, show: cached.descLang === targetObj.lang };
             }
-            const okTitle = titleDet.lang === targetObj.lang;
-            return {
-                ready: true,
-                show: okTitle,
-                badge: titleDet.lang ? `title:${titleDet.lang}` : 'n/a',
-                key,
-                label: info.channelLabel
-            };
+            return { ready: true, show: titleDet.lang === targetObj.lang };
         }
 
         // Livello 2: Canale sconosciuto -> accodiamo il fetch su /about e intanto decidiamo provvisoriamente dal titolo
@@ -550,84 +516,13 @@
         }
 
         if (state.mode === 'country') {
-            return { ready: true, show: false, badge: '⏳ checking', key, label: info.channelLabel };
+            return { ready: true, show: false };
         }
 
-        const provisionalShow = titleDet.lang === targetObj.lang;
-        return {
-            ready: true,
-            show: provisionalShow,
-            badge: provisionalShow ? `⏳ ${titleDet.lang}` : '⏳ checking',
-            key,
-            label: info.channelLabel
-        };
+        return { ready: true, show: titleDet.lang === targetObj.lang };
     }
 
-    // 8. Override 1-clic per paese
-    function setChannelOverride(channelKey, action) {
-        if (!channelKey) return;
-        const ov = getOverridesForTarget(state.target);
-        ov.allow = ov.allow.filter(k => k !== channelKey);
-        ov.block = ov.block.filter(k => k !== channelKey);
-        if (action === 'allow') ov.allow.push(channelKey);
-        if (action === 'block') ov.block.push(channelKey);
-        saveState();
-        filterFeed();
-    }
-
-    function attachCardOverlay(card, res) {
-        if (!res.key) return;
-        const sig = `${res.key}|${res.badge}|${Boolean(res.isAllowed)}|${Boolean(res.isBlocked)}|${state.target}`;
-        let box = card.querySelector('.yt-it-card-actions');
-        if (box && box.dataset.sig === sig) return;
-
-        if (!box) {
-            box = document.createElement('div');
-            box.className = 'yt-it-card-actions';
-            card.style.position = 'relative';
-            card.appendChild(box);
-        } else {
-            box.replaceChildren();
-        }
-        box.dataset.sig = sig;
-
-        const badge = document.createElement('span');
-        badge.className = 'yt-it-card-badge';
-        badge.textContent = res.badge;
-        badge.title = `Channel: ${res.label} (${res.key})`;
-        box.appendChild(badge);
-
-        const targetObj = TARGET_MAP[state.target];
-        if (!res.isAllowed) {
-            const allowBtn = document.createElement('button');
-            allowBtn.type = 'button';
-            allowBtn.className = 'yt-it-card-btn';
-            allowBtn.textContent = `+ ${targetObj.flag}`;
-            allowBtn.title = `Always allow "${res.label}" for ${targetObj.label}`;
-            allowBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setChannelOverride(res.key, 'allow');
-            });
-            box.appendChild(allowBtn);
-        }
-
-        if (!res.isBlocked) {
-            const blockBtn = document.createElement('button');
-            blockBtn.type = 'button';
-            blockBtn.className = 'yt-it-card-btn';
-            blockBtn.textContent = '✕';
-            blockBtn.title = `Always hide "${res.label}" for ${targetObj.label}`;
-            blockBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setChannelOverride(res.key, 'block');
-            });
-            box.appendChild(blockBtn);
-        }
-    }
-
-    // 9. UI flottante (100% Trusted Types safe, zero innerHTML)
+    // 8. UI flottante (100% Trusted Types safe, zero innerHTML)
     function injectStyles() {
         if (!document.head || document.getElementById('yt-geo-filter-style')) return;
         const style = document.createElement('style');
@@ -695,46 +590,6 @@
                 font-variant-numeric: tabular-nums;
                 padding: 0 3px;
                 white-space: nowrap;
-            }
-            .yt-it-card-actions {
-                position: absolute;
-                top: 8px;
-                right: 8px;
-                z-index: 25;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                opacity: 0;
-                transition: opacity 0.15s ease;
-            }
-            ytd-rich-item-renderer:hover .yt-it-card-actions,
-            ytd-video-renderer:hover .yt-it-card-actions,
-            ytd-grid-video-renderer:hover .yt-it-card-actions {
-                opacity: 1;
-            }
-            .yt-it-card-badge {
-                background: rgba(15, 15, 15, 0.85);
-                color: #d4d4d4;
-                border: 1px solid rgba(255, 255, 255, 0.18);
-                border-radius: 999px;
-                padding: 3px 8px;
-                font-size: 10.5px;
-                font-weight: 500;
-            }
-            .yt-it-card-btn {
-                background: rgba(15, 15, 15, 0.9);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.25);
-                border-radius: 999px;
-                padding: 3px 8px;
-                font-size: 11px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: transform 0.12s ease, background 0.12s ease;
-            }
-            .yt-it-card-btn:hover {
-                transform: scale(1.06);
-                background: #000000;
             }
         `;
         document.head.appendChild(style);
@@ -855,7 +710,7 @@
         return bar;
     }
 
-    // 10. Loop di filtraggio (observer scollegato durante le modifiche DOM)
+    // 9. Loop di filtraggio (observer scollegato durante le modifiche DOM)
     let observer = null;
 
     function filterFeed() {
@@ -898,7 +753,6 @@
                 if (!res.ready) return;
 
                 totalEvaluated++;
-                attachCardOverlay(card, res);
 
                 const shouldHide = state.mode !== 'off' && !res.show;
                 card.classList.toggle('yt-geo-hidden', shouldHide);
@@ -916,7 +770,7 @@
             const txt = `${visibleCount}/${totalEvaluated}`;
             if (countEl && countEl.textContent !== txt) countEl.textContent = txt;
         } catch (err) {
-            console.error('[YT-GeoFilter v3.0.2] Error:', err);
+            console.error('[YT-GeoFilter v3.1.0] Error:', err);
         } finally {
             if (observer && document.body) {
                 observer.observe(document.body, { childList: true, subtree: true });
@@ -929,7 +783,7 @@
         const relevant = mutations.some(m => {
             const t = m.target;
             if (!(t instanceof Element)) return false;
-            return !t.closest('#yt-geo-bar') && !t.closest('.yt-it-card-actions');
+            return !t.closest('#yt-geo-bar');
         });
         if (!relevant) return;
         clearTimeout(debounceTimer);
@@ -959,7 +813,7 @@
         }
     };
 
-    console.log('[YT-GeoFilter v3.0.2] Started — run ytGeoFilter.stats() in console to inspect the cache.');
+    console.log('[YT-GeoFilter v3.1.0] Started — run ytGeoFilter.stats() in console to inspect the cache.');
     filterFeed();
     window.addEventListener('yt-navigate-finish', () => setTimeout(filterFeed, 250));
 })();

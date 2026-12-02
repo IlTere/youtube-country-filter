@@ -11,8 +11,7 @@ Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) 
 - **3 modalità di filtro**:
   - **Auto**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
   - **Country Only**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
-  - **All**: disattiva temporaneamente il filtro continuando a mostrare i badge informativi sulle card.
-- **Override 1-clic**: passando il mouse su qualsiasi video puoi vedere il motivo della classificazione (es. `IT • /about`, `bio:it`, `⏳ it`) e forzare **Consenti sempre (`+`)** o **Nascondi sempre (`✕`)** per quel canale.
+  - **All**: disattiva temporaneamente il filtro mostrando tutti i video del feed.
 - **Compatibile con Homepage e Iscrizioni**: funziona sia su `youtube.com/` sia su `youtube.com/feed/subscriptions` (vista griglia e lista), con toggle dedicato per gli **Shorts** e pulsante `↓` per caricare altri video.
 - **Trusted Types safe**: compatibile con le policy di sicurezza di YouTube (nessun `innerHTML`) e privo di loop sul `MutationObserver`.
 
@@ -77,7 +76,6 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
    - Il contatore **`visibili/valutati`** (es. `12/48`).
    - L'indicatore della cache **`🔍 N`** (mentre verifica i canali nuovi su `/about` in background) che diventa **`💾 N`** a scansione completata.
 3. Nei primi **10–15 secondi** lo script interroga in coda (1 richiesta ogni ~650 ms per evitare rate-limit) i canali non ancora noti; dai caricamenti successivi la cache locale rende il filtraggio istantaneo.
-4. **Personalizzazione rapida**: passa il mouse su qualsiasi card video per vedere il badge di origine e cliccare `+` (consenti sempre) o `✕` (blocca sempre).
 
 ---
 

@@ -10,7 +10,7 @@
 ## Come funziona in locale
 
 - **Richieste di rete**: lo script effettua esclusivamente richieste `fetch()` *same-origin* verso le pagine pubbliche `/about` dei canali YouTube che appaiono nel tuo feed (`https://www.youtube.com/@handle/about`), al solo scopo di leggere il paese dichiarato dal creator e la lingua della descrizione del canale.
-- **Archiviazione locale (`localStorage`)**: le preferenze (paese selezionato, modalità di filtro, toggle Shorts, override manuali consenti/blocca) e la cache dei canali analizzati vengono salvate **esclusivamente nel `localStorage` del tuo browser** (`yt_geo_filter_state_v3` e `yt_geo_filter_cache_v3`).
+- **Archiviazione locale (`localStorage`)**: le preferenze (paese selezionato, modalità di filtro, toggle Shorts) e la cache dei canali analizzati vengono salvate **esclusivamente nel `localStorage` del tuo browser** (`yt_geo_filter_state_v3` e `yt_geo_filter_cache_v3`).
 
 ## Controllo e cancellazione dei dati
 
