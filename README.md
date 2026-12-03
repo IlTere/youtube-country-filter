@@ -86,10 +86,12 @@ Puoi aprire la Console del browser (`Ctrl + Shift + J` su Windows/Linux, `Cmd + 
 
 ## Privacy, Licenza Open Source e Crediti
 
-- Progettato con _Antigravity di Google_ per risolvere un mio personale problema di poter filtrare i risultati dei video YouTube da creator italiani o americani (poi ampliato ad altri paesi) dato che ho un'ampia channel list sul mio account (circa 2000 canali).
+
 - **Privacy Policy**: questo script è **100% locale** (nessun server esterno, nessuna telemetria, nessuna raccolta di dati personali; cache e preferenze restano solo nel `localStorage` del tuo browser). Leggi tutti i dettagli in [PRIVACY.md](./PRIVACY.md).
 - **Licenza**: distribuito come software open source sotto licenza **MIT** — vedi [LICENSE](./LICENSE).
 - **Crediti**: vedi [credits.md](./credits.md).
-- >[!WARNING]
+>Progettato con _Antigravity di Google_ per risolvere un mio personale problema di poter filtrare i risultati dei video YouTube da creator italiani o americani (poi ampliato ad altri paesi) dato che ho un'ampia channel list sul mio account.
+
+>[!WARNING]
 >**YouTube o Google non sono in alcun modo affiliati al progetto.**
 
