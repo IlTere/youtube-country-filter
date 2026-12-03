@@ -70,6 +70,8 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
 >
 >**`↓`**: scorre in basso per caricare altri video dal feed quando il filtro ne nasconde molti.
 >
+>**Lo script salva in cache i canali YouTube filtrati**
+>
 >**Contatore `visibili/valutati`** (es. `12/48`) e **indicatore cache**: mostra **`🔍 N`** mentre verifica i canali nuovi in background e diventa **`💾 N`** a scansione completata.
 
 Per i dettagli tecnici sull'architettura, vedi [Come funziona lo script](./HOW_IT_WORKS.md).
