@@ -3,7 +3,7 @@
 ## Waterfall Architecture
 Per ogni video nel feed lo script applica una catena di decisione in ordine di affidabilità:
 
-1. **Paese dichiarato su `/about`** — fonte primaria: riconosce correttamente anche creator locali che pubblicano con titoli in inglese.
+1. **Paese dichiarato su `/about`** nella bio dell'account YouTube — fonte primaria: riconosce correttamente anche creator locali che pubblicano con titoli in inglese.
 2. **Lingua della descrizione/bio del canale** — usata se il creator non ha impostato un paese su YouTube, oppure in modalità `Auto` quando bio e titolo coincidono con la lingua target.
 3. **Lingua del titolo** — usata come fallback provvisorio mentre il canale è in attesa di verifica, oppure se `/about` non fornisce metadati utili.
 
