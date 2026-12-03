@@ -57,12 +57,14 @@ Nelle versioni recenti dei browser basati su Chromium (Manifest V3), Tampermonke
 >[!NOTE]
 >Con lo script abilitato su Tampermonkey, apri o ricarica **`https://www.youtube.com/`** (Homepage) oppure **`https://www.youtube.com/feed/subscriptions`** (Iscrizioni, vista griglia o lista): in basso a destra comparirà la **barra flottante** con tutti i controlli:
 >
->- **Selettore paese/lingua** (default: `🇮🇹 Italy`): menu a tendina per cambiare al volo il target tra gli 8 idiomi e i 10 paesi supportati.
+>- **Selettore paese/lingua** (default: `🇮🇹 Italy`): menu a tendina per cambiare il paese.
 >
 > **3 modalità di filtro**:
-  >- **`Auto`**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua su bio/titolo quando il creator non ha impostato il paese su YouTube.
+  >- **`Auto`**: mostra i canali del paese selezionato (anche se usano titoli in inglese) e usa il rilevamento lingua incrociato su bio e titolo del video quando il canale non ha impostato nessun paese su YouTube.
   >- **`Country Only`**: mostra esclusivamente i canali che dichiarano il paese scelto nella propria pagina `/about`.
-  >- **`All`**: disattiva temporaneamente il filtro mostrando tutti i video del feed.
+  >- **`All`**: disattiva il filtro mostrando tutti i video del feed del proprio profilo.
+>
+>#### **Feature aggiuntive:**
 >
 >**`Shorts` / `No Shorts`**: nasconde o mostra le sezioni Shorts.
 >
