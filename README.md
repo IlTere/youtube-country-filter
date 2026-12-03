@@ -1,6 +1,6 @@
 # YouTube Homepage Universal Geo & Language Filter (w/ Tampermonkey)
 
-Progettato con _Antigravity di Google _ per risolvere un mio personale problema di poter filtrare i risultati dei video YouTube da creator italiani o americani (poi ampliato ad altri paesi) dato che ho un'ampia channel list sul mio account (circa 2000 canali).
+Progettato con _Antigravity di Google_ per risolvere un mio personale problema di poter filtrare i risultati dei video YouTube da creator italiani o americani (poi ampliato ad altri paesi) dato che ho un'ampia channel list sul mio account (circa 2000 canali).
 
 >[!WARNING]
 >**YouTube o l'azienda Google non sono in alcun modo affiliati al progetto.**
