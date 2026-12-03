@@ -1,5 +1,10 @@
 # YouTube Homepage Universal Geo & Language Filter (w/ Tampermonkey)
 
+Progettato con _Antigravity di Google _ per risolvere un mio personale problema di poter filtrare i risultati dei video YouTube da creator italiani o americani (poi ampliato ad altri paesi) dato che ho un'ampia channel list sul mio account (circa 2000 canali).
+
+>[!WARNING]
+>**YouTube o l'azienda Google non sono in alcun modo affiliati al progetto.**
+
 Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) e il feed delle **Iscrizioni** (`youtube.com/feed/subscriptions`) per paese del creator e lingua dei contenuti, **senza alcuna lista hardcoded di canali** e senza API key.
 
 ---
