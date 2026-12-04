@@ -1,4 +1,4 @@
-# 📽️YouTube Homepage Universal Geo & Language Filter (w/ Tampermonkey)
+# 📽️YouTube Homepage Universal Country & Language Filter (w/ Tampermonkey)
 
 Uno userscript per **Tampermonkey** che filtra la **Homepage** (`youtube.com/`) e il feed delle **Iscrizioni** (`youtube.com/feed/subscriptions`) di YouTube per paese del canale e lingua dei contenuti.
 
